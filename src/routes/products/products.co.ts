@@ -9,6 +9,7 @@ import {
   PutReqProduct,
   PutReqSetProduct,
   QueryWithBasicId,
+  QueryWithDate,
 } from './products.types';
 import {
   findAllBasicProducts,
@@ -18,6 +19,7 @@ import {
   findAllSingleProducts,
   findAllTagsAboutProductSku,
   findAllTagsWithProductSkuCount,
+  findSomeProductOrders,
 } from './products.mo';
 import {
   registerOneNewRevisionProduct,
@@ -239,7 +241,7 @@ export const registerOneOrder = async (
         message: `${registeredAt}: ${firstSkuName} ${
           insertedCount === 1
             ? 'の注文を登録しました'
-            : `他、計${new Intl.NumberFormat('ja-JP-u-nu-fullwide').format(insertedCount)}の注文を登録しました`
+            : `他、計${new Intl.NumberFormat('ja-JP-u-nu-fullwide').format(insertedCount)}件の注文を登録しました`
         }`,
       });
     } else {
@@ -254,6 +256,21 @@ export const registerOneOrder = async (
       isSuccess: false,
       message: `💥⁉️💥${new Date().toLocaleString('sv-SE', { timeZone: 'Asia/Tokyo' })}: 注文の登録に失敗しました`,
     });
+    next(err);
+  }
+};
+
+export const findSomeOrders = async (
+  req: Request<object, object, object, QueryWithDate>,
+  res: Response,
+  next: NextFunction
+): Promise<void> => {
+  try {
+    const orderHistories = await findSomeProductOrders(req.query.date);
+    res.status(200).json(orderHistories);
+  } catch (err: unknown) {
+    console.error(err);
+    res.status(500);
     next(err);
   }
 };

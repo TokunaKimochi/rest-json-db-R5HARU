@@ -39,6 +39,7 @@ import {
   viewSingleProductsRowSchema,
   viewSkuDetailsRowSchema,
 } from './products.dbTable.schemas';
+import { selectedOrdersHistorySchema } from './products.order.schemas';
 
 export const CATEGORY_ID = {
   UNCATEGORIZED: { Int: 1, Str: '未分類' },
@@ -666,4 +667,42 @@ export const findAllBasicProducts = async (q: QueryWithBasicId): Promise<BasicPr
   if (result.success && result.data.length) return result.data;
   if (result.error) throw new DataBaseError(result.error.message);
   return [];
+};
+
+const textCastedOrdersColumns =
+  'id, order_date, registered_at::text, sku_id, sku_name, case_quantity, inner_carton_quantity, display_category_name, internal_code, jan_code, order_quantity, order_unit, delivery_date, delivery_time_slot, components, combinations, remark';
+
+export const findSomeProductOrders = async (targetDate: Date) => {
+  const toDateStr = (date: Date) => {
+    const d = new Date(date);
+    return d.toLocaleDateString('sv-SE', {
+      timeZone: 'Asia/Tokyo',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+    });
+  };
+  const todayStr = toDateStr(new Date());
+  const dateStr = toDateStr(targetDate);
+  if (dateStr < todayStr) {
+    const endDate = new Date(targetDate);
+    endDate.setDate(endDate.getDate() + 15);
+    const dayAfterEndDateStr = toDateStr(endDate);
+    const rows = await db
+      .manyOrNone<unknown>(
+        `SELECT ${textCastedOrdersColumns} FROM product_orders_print_history WHERE delivery_date >= $1 AND delivery_date < $2 ORDER BY delivery_date DESC`,
+        [dateStr, dayAfterEndDateStr]
+      )
+      .catch((err: string) => Promise.reject(new DataBaseError(err)));
+    const result = selectedOrdersHistorySchema.parse(rows);
+    return result;
+  }
+  const rows = await db
+    .manyOrNone<unknown>(
+      `SELECT ${textCastedOrdersColumns} FROM product_orders_print_history WHERE delivery_date >= $1 ORDER BY delivery_date DESC`,
+      [dateStr]
+    )
+    .catch((err: string) => Promise.reject(new DataBaseError(err)));
+  const result = selectedOrdersHistorySchema.parse(rows);
+  return result;
 };

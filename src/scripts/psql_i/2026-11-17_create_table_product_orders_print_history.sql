@@ -26,7 +26,7 @@ CREATE TABLE product_orders_print_history (
    */
   components JSONB NOT NULL DEFAULT 'false'::jsonb,
   combinations JSONB NOT NULL DEFAULT 'false'::jsonb,
-  remark TEXT,
+  remark TEXT NOT NULL,
   /*
    * PostgreSQL のパーティション親表では、PRIMARY KEY / UNIQUE 制約に
    * パーティションキーを含める必要があるため複合主キーとする。

@@ -11,6 +11,7 @@ import {
   putReqProductSchema,
   putReqSetProductSchema,
   queryWithBasicIdSchema,
+  queryWithDateSchema,
 } from './products.schemas';
 
 import findAll, { findAllPackagingTypeFlags } from './options/options.co';
@@ -83,6 +84,10 @@ router
 
 router
   .route('/order')
+  .get(
+    validateRequest({ query: queryWithDateSchema }) as RequestHandler,
+    controllers.findSomeOrders as unknown as RequestHandler
+  )
   .post(
     validateRequest({ body: productsOrderSchema }) as RequestHandler,
     controllers.registerOneOrder as RequestHandler

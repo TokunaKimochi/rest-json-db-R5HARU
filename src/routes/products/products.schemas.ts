@@ -324,3 +324,7 @@ export const queryWithBasicIdSchema = z
     excludeId: z.coerce.number().int().gte(1).optional(),
   })
   .brand<'QueryWithBasicId'>();
+
+export const queryWithDateSchema = z.object({
+  date: z.coerce.date(),
+});

@@ -76,7 +76,7 @@ const schema = viewSkuDetailsRowSchema
           .max(4, '時間を指定してください')
       )
     ),
-    remark: z.string().max(39).optional(),
+    remark: z.string().max(39),
     ...componentsSchema.shape,
     combinations: z.literal(false),
   });
@@ -93,3 +93,24 @@ const productsOrderSchema = z.object({
 });
 
 export default productsOrderSchema;
+
+const addedLogTable = z.object({
+  id: z.coerce.number().int().positive(),
+  order_date: z.date(),
+  registered_at: z
+    .string()
+    .min(22)
+    .regex(/[0-9:.+ -]+/),
+  delivery_date: z.date(),
+});
+
+export const selectedOrdersHistorySchema = z.array(
+  z.union([
+    schema.extend({
+      ...addedLogTable.shape,
+    }),
+    setSchema.extend({
+      ...addedLogTable.shape,
+    }),
+  ])
+);
