@@ -12,7 +12,6 @@ import {
   putReqProductSchema,
   putReqSetProductSchema,
   queryWithBasicIdSchema,
-  queryWithDateSchema,
 } from './products.schemas';
 
 export type ProductSkus = z.infer<typeof productSkusSchema>;
@@ -28,4 +27,3 @@ export type PutReqSetProduct = z.infer<typeof putReqSetProductSchema>;
 export type ParamsWithProductId = z.infer<typeof paramsWithProductIdSchema>;
 export type ParamsWithProductSkusId = z.infer<typeof paramsWithProductSkusIdSchema>;
 export type QueryWithBasicId = z.infer<typeof queryWithBasicIdSchema>;
-export type QueryWithDate = z.infer<typeof queryWithDateSchema>;

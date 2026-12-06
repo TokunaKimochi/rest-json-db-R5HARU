@@ -9,7 +9,6 @@ import {
   PutReqProduct,
   PutReqSetProduct,
   QueryWithBasicId,
-  QueryWithDate,
 } from './products.types';
 import {
   findAllBasicProducts,
@@ -19,17 +18,14 @@ import {
   findAllSingleProducts,
   findAllTagsAboutProductSku,
   findAllTagsWithProductSkuCount,
-  findSomeProductOrders,
 } from './products.mo';
 import {
   registerOneNewRevisionProduct,
-  registerOneProductsOrder,
   registerOneQuantityVariantProduct,
   registerOneRegularProduct,
   registerOneSetProduct,
 } from './products.mo.inserts';
 import { updateOneRegularProduct, updateOneSetProduct } from './products.mo.updates';
-import { ProductsOrder } from './products.order.types';
 
 export const registerOneRegular = async (
   req: Request<object, object, PostReqNewProduct>,
@@ -221,53 +217,6 @@ export const findAllBasic = async (
   try {
     const basicProducts = await findAllBasicProducts(req.query);
     res.status(200).json(basicProducts);
-  } catch (err: unknown) {
-    console.error(err);
-    res.status(500);
-    next(err);
-  }
-};
-
-export const registerOneOrder = async (
-  req: Request<object, object, ProductsOrder>,
-  res: Response,
-  next: NextFunction
-): Promise<void> => {
-  try {
-    const { registeredAt, firstSkuName, insertedCount } = await registerOneProductsOrder(req.body);
-    if (insertedCount > 0) {
-      res.status(201).json({
-        isSuccess: true,
-        message: `${registeredAt}: ${firstSkuName} ${
-          insertedCount === 1
-            ? 'の注文を登録しました'
-            : `他、計${new Intl.NumberFormat('ja-JP-u-nu-fullwide').format(insertedCount)}件の注文を登録しました`
-        }`,
-      });
-    } else {
-      res.status(500).json({
-        isSuccess: true,
-        message: `💥👻💥${registeredAt}: 注文の登録に失敗しました`,
-      });
-    }
-  } catch (err: unknown) {
-    console.error(err);
-    res.status(500).json({
-      isSuccess: false,
-      message: `💥⁉️💥${new Date().toLocaleString('sv-SE', { timeZone: 'Asia/Tokyo' })}: 注文の登録に失敗しました`,
-    });
-    next(err);
-  }
-};
-
-export const findSomeOrders = async (
-  req: Request<object, object, object, QueryWithDate>,
-  res: Response,
-  next: NextFunction
-): Promise<void> => {
-  try {
-    const orderHistories = await findSomeProductOrders(req.query.date);
-    res.status(200).json(orderHistories);
   } catch (err: unknown) {
     console.error(err);
     res.status(500);

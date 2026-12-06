@@ -6,7 +6,7 @@ import {
   viewProductCombinationsRowSchema,
   viewProductComponentsRowSchema,
   viewSkuDetailsRowSchema,
-} from './products.dbTable.schemas';
+} from '../products/products.dbTable.schemas';
 
 const componentsSchema = z.object({
   components: z
@@ -85,17 +85,15 @@ const setSchema = schema.extend({
   components: z.literal(false),
 });
 
-const productsOrderSchema = z.object({
+export const productsOrderSchema = z.object({
   products: z
     .array(z.union([schema, setSchema]))
     .min(1)
     .max(7),
 });
 
-export default productsOrderSchema;
-
 const addedLogTable = z.object({
-  id: z.coerce.number().int().positive(),
+  id: z.string().regex(/^[1-9]\d*$/),
   order_date: z.date(),
   registered_at: z
     .string()
@@ -114,3 +112,9 @@ export const selectedOrdersHistorySchema = z.array(
     }),
   ])
 );
+
+export const queryWithDateSchema = z.object({
+  date: z.coerce.date(),
+  date_type: z.enum(['order_date', 'delivery_date']),
+  registered_at: z.string().datetime({ offset: true }).optional(),
+});

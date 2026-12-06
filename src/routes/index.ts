@@ -7,6 +7,7 @@ import notes from './notes';
 import addressDataByZipCode from './address-data-by-zip-code';
 import shippingInstructionPrintouts from './shipping-instruction-printouts';
 import products from './products';
+import orders from './orders';
 
 const router = express.Router();
 
@@ -22,5 +23,6 @@ router.use('/notes', notes);
 router.use('/address-data-by-zip-code', addressDataByZipCode);
 router.use('/shipping-instruction-printouts', shippingInstructionPrintouts);
 router.use('/products', products);
+router.use('/orders', orders);
 
 export default router;
