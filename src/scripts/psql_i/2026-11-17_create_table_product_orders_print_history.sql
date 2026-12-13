@@ -39,6 +39,10 @@ CREATE TABLE product_orders_print_history (
   components JSONB NOT NULL DEFAULT 'false'::jsonb,
   combinations JSONB NOT NULL DEFAULT 'false'::jsonb,
   remark TEXT NOT NULL,
+  is_canceled BOOLEAN NOT NULL DEFAULT false,
+  original_delivery_date DATE,
+  original_delivery_time_slot TEXT,
+  original_order_quantity INTEGER,
   /*
   - PostgreSQL のパーティション親表では、PRIMARY KEY / UNIQUE 制約に
   - パーティションキーを含める必要があるため複合主キーとする。
@@ -54,6 +58,10 @@ CREATE TABLE product_orders_print_history (
     OR inner_carton_quantity >= 0
   ),
   CONSTRAINT po_print_hist_order_qty_nonneg_chk CHECK (order_quantity >= 0),
+  CONSTRAINT po_print_hist_orig_order_qty_nonneg_chk CHECK (
+    original_order_quantity IS NULL
+    OR original_order_quantity >= 0
+  ),
   CONSTRAINT po_print_hist_detail_format_chk CHECK (
     (
       jsonb_typeof(components) = 'array'

@@ -109,21 +109,21 @@ export const findSomeProductOrders = async (
         })(targetDate)
       : null;
 
+  // 一回の注文 (FAX) をピンポイントで返す
+  if (registeredAt) {
+    const rows = await db
+      .manyOrNone<unknown>(
+        `SELECT ${textCastedOrdersColumns} FROM product_orders_print_history WHERE order_date = $1 AND registered_at = $2`,
+        [dateStr, registeredAt]
+      )
+      .catch((err: string) => Promise.reject(new DataBaseError(err)));
+    const result = selectedOrdersHistorySchema.parse(rows);
+    return result;
+  }
   if (dateStr < todayStr) {
     const endDate = new Date(targetDate);
     endDate.setDate(endDate.getDate() + 15);
     const dayAfterEndDateStr = toDateStr(endDate);
-    // 一回の注文 (FAX) をピンポイントで返す
-    if (registeredAt) {
-      const rows = await db
-        .manyOrNone<unknown>(
-          `SELECT ${textCastedOrdersColumns} FROM product_orders_print_history WHERE order_date = $1 AND registered_at = $2::timestamptz`,
-          [dateStr, registeredAt]
-        )
-        .catch((err: string) => Promise.reject(new DataBaseError(err)));
-      const result = selectedOrdersHistorySchema.parse(rows);
-      return result;
-    }
     // 過去の発注履歴を「納品日」基準で返す
     if (aYearAgoStr) {
       const rows = await db

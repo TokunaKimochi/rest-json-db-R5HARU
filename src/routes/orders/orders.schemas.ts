@@ -116,5 +116,9 @@ export const selectedOrdersHistorySchema = z.array(
 export const queryWithDateSchema = z.object({
   date: z.coerce.date(),
   date_type: z.enum(['order_date', 'delivery_date']),
-  registered_at: z.string().datetime({ offset: true }).optional(),
+  registered_at: z
+    .string()
+    .min(22)
+    .regex(/[0-9:.+ -]+/)
+    .optional(),
 });
